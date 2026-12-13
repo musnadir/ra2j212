@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة النشر — رائج 212</title>
+<meta name="theme-color" content="#6B0D18">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#6B0D18;--red-deep:#4A0810;--gold:#C9A227;--gold-pale:#E8CB7A;
+    --ink:#14100F;--bone:#F5EFE6;--bone-2:#EFE6D8;--ok:#1F6B3A;--bad:#9B1B1B;
+    --radius:18px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bone);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    font-size:1rem;line-height:1.85;
+  }
+  a{color:var(--red)}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:46rem;margin:0 auto;padding-inline:1.1rem}
+
+  header.site{background:var(--red);border-bottom:1px solid rgba(201,162,39,.35);position:sticky;top:0;z-index:10}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:58px;padding-block:.45rem}
+  .brand{display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--bone)}
+  .brand img{width:32px;height:32px}
+  .brand-name{font-family:"Reem Kufi",system-ui,sans-serif;font-weight:700;font-size:1.15rem;line-height:1}
+  .brand-name b{color:var(--gold)}
+  .head-link{color:var(--gold-pale);text-decoration:none;font-weight:600;font-size:.92rem;min-height:44px;display:inline-flex;align-items:center}
+
+  main{padding-block:1.6rem 2.6rem}
+  h1{font-family:"Reem Kufi",system-ui,sans-serif;font-weight:700;font-size:clamp(1.55rem,6vw,2rem);line-height:1.4;margin:0 0 .2rem;color:var(--red)}
+  .sub{margin:0 0 1.4rem;color:#4A423B;font-size:.97rem}
+
+  .card{
+    background:#FFFDF9;border:1px solid rgba(107,13,24,.12);border-radius:var(--radius);
+    padding:1.25rem 1.15rem 1.4rem;box-shadow:0 8px 24px rgba(20,16,15,.06);margin-bottom:1.2rem;
+  }
+  .card h2{font-family:"Reem Kufi",system-ui,sans-serif;font-weight:700;font-size:1.15rem;margin:0 0 .9rem;color:var(--red)}
+
+  label{display:block;font-weight:600;font-size:.95rem;margin:0 0 .35rem}
+  .hint{display:block;font-weight:400;font-size:.86rem;color:#6B6157;margin-top:.15rem}
+  input[type=text],input[type=password],input[type=url],textarea{
+    width:100%;font:inherit;font-size:1rem;color:var(--ink);background:#fff;
+    border:1.5px solid rgba(107,13,24,.22);border-radius:12px;padding:.7rem .8rem;
+    min-height:48px;
+  }
+  textarea{min-height:11rem;line-height:1.8;resize:vertical}
+  input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+  .field{margin-bottom:1.05rem}
+  .ltr{direction:ltr;text-align:left;unicode-bidi:isolate}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    min-height:48px;padding:.65rem 1.3rem;border-radius:999px;border:1.5px solid transparent;
+    font:inherit;font-weight:600;font-size:1rem;cursor:pointer;
+  }
+  .btn-gold{background:var(--gold);border-color:var(--gold);color:#1B1204}
+  .btn-gold:hover{background:var(--gold-pale);border-color:var(--gold-pale)}
+  .btn-gold[disabled]{opacity:.6;cursor:progress}
+  .btn-quiet{background:transparent;border-color:rgba(107,13,24,.3);color:var(--red)}
+  .btn-quiet:hover{border-color:var(--red);background:rgba(107,13,24,.05)}
+  .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+
+  .status{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;font-size:.95rem;display:none}
+  .status.show{display:block}
+  .status.ok{background:#EAF4EC;border:1px solid rgba(31,107,58,.35);color:#154C29}
+  .status.bad{background:#FBECEC;border:1px solid rgba(155,27,27,.35);color:#7A1414}
+  .status.busy{background:var(--bone-2);border:1px solid rgba(201,162,39,.6);color:#4A3C12}
+  .status a{color:inherit;font-weight:600}
+
+  .token-state{
+    display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+    font-size:.92rem;font-weight:600;margin:0 0 .8rem;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:#B9AFA3;flex:none}
+  .dot.on{background:var(--ok)}
+  .warn{
+    background:#FFF6E0;border:1px solid rgba(201,162,39,.7);border-radius:12px;
+    padding:.8rem 1rem;margin:0 0 1rem;font-size:.92rem;color:#4A3C12;
+  }
+  .warn strong{color:#7A5C00}
+  details{margin-top:.9rem}
+  summary{cursor:pointer;font-weight:600;color:var(--red);min-height:44px;display:flex;align-items:center}
+  details ol{margin:.5rem 0 0;padding-inline-start:1.2rem;font-size:.94rem}
+  details ol li{margin-bottom:.45rem}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
+    background:var(--bone-2);border-radius:6px;padding:.1em .35em;direction:ltr;display:inline-block;
+  }
+  ul.posts{list-style:none;margin:0;padding:0}
+  ul.posts li{
+    display:flex;flex-wrap:wrap;gap:.15rem .6rem;justify-content:space-between;align-items:baseline;
+    padding:.7rem 0;border-bottom:1px solid rgba(107,13,24,.1);font-size:.96rem;
+  }
+  ul.posts li:last-child{border-bottom:0}
+  ul.posts .t{font-weight:600}
+  ul.posts .d{color:#7A6A4F;font-size:.85rem;white-space:nowrap}
+  .muted{color:#6B6157;font-size:.94rem;margin:0}
+  footer.site{background:var(--red-deep);color:rgba(245,239,230,.75);text-align:center;padding:1.6rem 1rem;font-size:.88rem}
+  footer.site a{color:var(--gold-pale);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap head">
+    <a class="brand" href="../" aria-label="رائج 212 — الصفحة الرئيسية">
+      <img src="../assets/mark-96.png" alt="" width="32" height="32">
+      <span class="brand-name">رائج <b>212</b></span>
+    </a>
+    <a class="head-link" href="../">شوف الصفحة</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>لوحة النشر</h1>
+    <p class="sub">كتب الخبر هنا، ضغط على «نشر»، وكيبان فالصفحة الرئيسية بلا ما تمس الكود.</p>
+
+    <section class="card">
+      <h2>خبر جديد</h2>
+      <form id="post-form" novalidate>
+        <div class="field">
+          <label for="f-title">العنوان <span class="hint">سطر وحد، واضح ومباشر.</span></label>
+          <input id="f-title" type="text" required maxlength="140" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-summary">الملخص <span class="hint">جملة وحدة كتقول الخبر فالنص.</span></label>
+          <input id="f-summary" type="text" required maxlength="220" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-body">نص الخبر <span class="hint">كل سطر كيبان بوحدو. السطر الخاوي كيفصل بين الفقرات.</span></label>
+          <textarea id="f-body" required></textarea>
+        </div>
+        <div class="field">
+          <label for="f-image">رابط الصورة <span class="hint">اختياري. خاصو يبدا بـhttps:// (مثلا رابط صورة من Instagram ولا من شي بلاصة أخرى).</span></label>
+          <input id="f-image" type="url" class="ltr" inputmode="url" autocomplete="off" placeholder="https://...">
+        </div>
+        <div class="row">
+          <button class="btn btn-gold" type="submit" id="publish-btn">نشر الخبر</button>
+        </div>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>توكن GitHub</h2>
+      <p class="token-state"><span class="dot" id="token-dot"></span><span id="token-label">ما كاين حتى توكن محفوظ فهاد المتصفح.</span></p>
+
+      <div class="warn">
+        <strong>خاص:</strong> التوكن كيتسجل غير فهاد المتصفح، ما كيتصيفطش لأي حد. ما تعطيهش لأي واحد: أي حد عندو كيقدر يبدل الريبو ديالك. إلا كنتي فشي حاسوب ماشي ديالك، ما تحفظوش، وامسحو من هنا من بعد.
+      </div>
+
+      <div class="field">
+        <label for="f-token">التوكن <span class="hint">كيتحفظ فهاد المتصفح فقط. ما كنشوفوهش حنا ولا كنخزنوه عندنا.</span></label>
+        <input id="f-token" type="password" class="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_... ولا ghp_...">
+      </div>
+      <div class="row">
+        <button class="btn btn-gold" type="button" id="token-save">حفظ التوكن</button>
+        <button class="btn btn-quiet" type="button" id="token-clear" hidden>حذف التوكن من هاد المتصفح</button>
+      </div>
+      <p class="status" id="token-status" role="status" aria-live="polite"></p>
+
+      <details>
+        <summary>كيفاش تصاوب التوكن (خطوات صغار)</summary>
+        <ol>
+          <li>دخل لـ<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a> (خاصك تكون داخل بحسابك).</li>
+          <li>فـ«Token name» كتب شي حاجة بحال <code>ra2j212 admin</code>.</li>
+          <li>فـ«Expiration» ختار مثلا <code>90 days</code> ولا <code>1 year</code>. ملي يسالي، كتصاوب واحد جديد.</li>
+          <li>فـ«Repository access» ختار <code>Only select repositories</code> ومن بعد ختار <code>ra2j212</code> بوحدو.</li>
+          <li>فـ«Permissions» → <code>Repository permissions</code> → <code>Contents</code> خليها <code>Read and write</code>. ما خاصك حتى صلاحية أخرى.</li>
+          <li>ضغط على «Generate token»، ومن بعد كوبي التوكن (كيبان مرة وحدة)، وحطو فوق وضغط «حفظ التوكن».</li>
+        </ol>
+        <p class="muted">إلا بغيتي توكن كلاسيكي: <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer">settings/tokens/new</a>، ختار غير <code>repo</code>، ومن بعد كوبي التوكن.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>الأخبار المنشورة</h2>
+      <ul class="posts" id="posts-list"><li class="muted">كنقرا الأخبار…</li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>رائج <b>212</b> — لوحة النشر. <a href="../">رجوع للصفحة</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var OWNER='musnadir', REPO='ra2j212', FILE='posts.json';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+  var KEY='ra2j212_gh_token';
+  var MONTHS=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+  var $=function(id){return document.getElementById(id)};
+
+  function fmtDate(iso){
+    var d=new Date(iso);
+    if(isNaN(d.getTime()))return '';
+    return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+  }
+  function say(box,kind,html){
+    var n=$(box);
+    n.className='status show '+kind;
+    n.innerHTML=html;
+  }
+  function hide(box){var n=$(box);n.className='status';n.textContent='';}
+
+  /* ---------- token ---------- */
+  function getToken(){
+    try{return localStorage.getItem(KEY)||'';}catch(e){return '';}
+  }
+  function renderToken(){
+    var t=getToken();
+    var on=!!t;
+    $('token-dot').className='dot'+(on?' on':'');
+    $('token-label').textContent=on
+      ? 'التوكن محفوظ فهاد المتصفح. نشر الخبر خدام من هنا.'
+      : 'ما كاين حتى توكن محفوظ فهاد المتصفح.';
+    $('token-clear').hidden=!on;
+    $('token-save').textContent=on?'بدّل التوكن':'حفظ التوكن';
+  }
+  $('token-save').addEventListener('click',function(){
+    var v=$('f-token').value.trim();
+    if(!v){say('token-status','bad','كتب التوكن قبل ما تحفظ.');return;}
+    if(!/^(ghp_|github_pat_)[A-Za-z0-9_]+$/.test(v)){
+      say('token-status','bad','هادشي ما كيبانش توكن GitHub. خاصو يبدا بـ<code>github_pat_</code> ولا <code>ghp_</code>.');
+      return;
+    }
+    try{localStorage.setItem(KEY,v);}catch(e){say('token-status','bad','المتصفح ما خلاش يحفظ. ممكن تكون فـ«تصفح خاص» (private).');return;}
+    $('f-token').value='';
+    renderToken();
+    say('token-status','ok','تسجل التوكن فهاد المتصفح. تقدر تنشر دابا.');
+    refreshPosts();
+  });
+  $('token-clear').addEventListener('click',function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    renderToken();
+    hide('token-status');
+    say('token-status','ok','تحيد التوكن من هاد المتصفح.');
+  });
+
+  /* ---------- base64 / utf-8 ---------- */
+  function b64ToText(b64){
+    var bin=atob(String(b64).replace(/\s/g,''));
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function textToB64(str){
+    var bytes=new TextEncoder().encode(str), bin='', chunk=0x8000;
+    for(var i=0;i<bytes.length;i+=chunk){
+      bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+    }
+    return btoa(bin);
+  }
+
+  function headers(token){
+    var h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    if(token)h['Authorization']='Bearer '+token;
+    return h;
+  }
+
+  /* ---------- published list ---------- */
+  function readPosts(){
+    return fetch(FILE+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok)return [];
+      return r.json().then(function(d){
+        return (d&&Array.isArray(d.posts))?d.posts:[];
+      }).catch(function(){return [];});
+    }).catch(function(){return [];});
+  }
+  function refreshPosts(){
+    readPosts().then(function(posts){
+      var ul=$('posts-list');
+      ul.textContent='';
+      if(!posts.length){
+        var li=document.createElement('li');
+        li.className='muted';
+        li.textContent='ما كاين حتى خبر منشور دابا.';
+        ul.appendChild(li);
+        return;
+      }
+      posts.slice(0,20).forEach(function(p){
+        var li=document.createElement('li');
+        var t=document.createElement('span');
+        t.className='t';
+        t.textContent=p.title||'(بلا عنوان)';
+        var d=document.createElement('span');
+        d.className='d';
+        d.textContent=fmtDate(p.date);
+        li.appendChild(t);li.appendChild(d);
+        ul.appendChild(li);
+      });
+    });
+  }
+
+  /* ---------- publish ---------- */
+  var publishing=false;
+  $('post-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(publishing)return;
+    hide('status');
+
+    var title=$('f-title').value.trim();
+    var summary=$('f-summary').value.trim();
+    var body=$('f-body').value.replace(/\r\n/g,'\n').trim();
+    var image=$('f-image').value.trim();
+
+    if(!title||!summary||!body){
+      say('status','bad','خاصك تكتب العنوان والملخص ونص الخبر قبل ما تنشر.');
+      return;
+    }
+    if(image && !/^https?:\/\/\S+$/i.test(image)){
+      say('status','bad','رابط الصورة خاصو يبدا بـ<code>https://</code> ولا تمسحو.');
+      return;
+    }
+    var token=getToken();
+    if(!token){
+      say('status','bad','ما كاين حتى توكن محفوظ. حط التوكن فـ«توكن GitHub» تحت وحفظو، ومن بعد عاود النشر.');
+      return;
+    }
+
+    publishing=true;
+    var btn=$('publish-btn');
+    btn.disabled=true;
+    say('status','busy','كنقرا الأخبار اللي كاينين…');
+
+    var current=null, currentSha=null;
+    fetch(API+'/contents/'+FILE+'?ref=main',{headers:headers(token),cache:'no-store'})
+      .then(function(r){
+        if(r.status===404){current={posts:[]};currentSha=null;return null;}
+        if(r.status===401||r.status===403){
+          throw new Error('auth');
+        }
+        if(!r.ok){
+          throw new Error('read-'+r.status);
+        }
+        return r.json().then(function(d){
+          currentSha=d.sha;
+          var parsed={posts:[]};
+          try{parsed=JSON.parse(b64ToText(d.content));}catch(e){}
+          if(!parsed||!Array.isArray(parsed.posts))parsed={posts:[]};
+          current=parsed;
+        });
+      })
+      .then(function(){
+        var post={
+          id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
+          title:title,
+          summary:summary,
+          body:body,
+          image:image||'',
+          date:new Date().toISOString()
+        };
+        current.posts.unshift(post);
+        var payload={
+          message:'خبر جديد: '+title,
+          content:textToB64(JSON.stringify(current,null,2)+'\n'),
+          branch:'main'
+        };
+        if(currentSha)payload.sha=currentSha;
+        say('status','busy','كننشر…');
+        return fetch(API+'/contents/'+FILE,{
+          method:'PUT',
+          headers:headers(token),
+          body:JSON.stringify(payload)
+        });
+      })
+      .then(function(r){
+        if(!r.ok){
+          return r.json().catch(function(){return {};}).then(function(e){
+            throw new Error('write-'+r.status+(e&&e.message?(': '+e.message):''));
+          });
+        }
+        return r.json();
+      })
+      .then(function(d){
+        var sha=(d&&d.commit&&d.commit.sha)?d.commit.sha.slice(0,7):'';
+        var link=(d&&d.commit&&d.commit.html_url)?d.commit.html_url:'https://github.com/'+OWNER+'/'+REPO+'/commits/main';
+        say('status','ok',
+          'تنشر الخبر ✓'+(sha?' <span class="ltr">('+sha+')</span>':'')+
+          '<br>الصفحة كتحدث فحوالي دقيقة: <a href="../" target="_blank" rel="noopener">musnadir.github.io/ra2j212</a>'+
+          '<br><a href="'+link+'" target="_blank" rel="noopener noreferrer">شوف التغيير فالريبو</a>');
+        $('post-form').reset();
+        refreshPosts();
+      })
+      .catch(function(err){
+        var m=String(err&&err.message||err);
+        if(m==='auth'){
+          say('status','bad','التوكن ماشي صحيح ولا ما عندوش صلاحية الكتابة. عاود صاوب توكن جديد (Contents: Read and write على ريبو ra2j212) وحفظو هنا.');
+        }else if(m.indexOf('write-409')===0||m.indexOf('read-409')===0){
+          say('status','bad','شي حاجة تبدلت فنفس الوقت. عاود ضغط على «نشر الخبر».');
+        }else if(m.indexOf('write-404')===0||m.indexOf('read-404')===0){
+          say('status','bad','ما لقيتش الريبو ولا الملف. تأكد بلي التوكن عندو صلاحية على ريبو <code>ra2j212</code>.');
+        }else{
+          say('status','bad','ما مشاتش. عاود جرّب. (<span class="ltr">'+m.replace(/[<>&]/g,'')+'</span>)');
+        }
+      })
+      .then(function(){
+        publishing=false;
+        btn.disabled=false;
+      });
+  });
+
+  renderToken();
+  refreshPosts();
+})();
+</script>
+</body>
+</html>

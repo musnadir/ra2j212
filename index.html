@@ -166,6 +166,24 @@
   .f-links a:hover{color:var(--bone);text-decoration:underline;text-underline-offset:4px}
   .f-copy{margin:0;font-size:.88rem;color:rgba(245,239,230,.62)}
 
+  /* ---------- news items ---------- */
+  .news-list{display:grid;gap:1.1rem;margin-top:.4rem}
+  .news-item{
+    background:#FFFDF9;border:1px solid rgba(107,13,24,.12);border-radius:var(--radius);
+    overflow:hidden;box-shadow:0 8px 24px rgba(20,16,15,.06);
+  }
+  .news-img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--bone-2)}
+  .news-body{padding:1.25rem 1.2rem 1.4rem}
+  .news-date{margin:0 0 .3rem;font-size:.85rem;font-weight:600;letter-spacing:.02em;color:#7A6A4F}
+  .news-title{
+    font-family:"Reem Kufi",system-ui,sans-serif;font-weight:700;
+    font-size:clamp(1.25rem,4.6vw,1.6rem);line-height:1.45;margin:0 0 .5rem;color:var(--red);
+  }
+  .news-summary{margin:0 0 .8rem;font-weight:600;color:#2E2620}
+  .news-text{color:#3A322C}
+  .news-text p{margin:0 0 .85rem}
+  .news-text p:last-child{margin-bottom:0}
+
   @media (min-width:640px){
     .cards{grid-template-columns:1fr 1fr}
     .brand img{width:38px;height:38px}
@@ -222,8 +240,9 @@
   <section class="section section-news" id="news">
     <div class="wrap">
       <div class="section-head"><h2>آخر الأخبار</h2><span class="rule"></span></div>
-      <p class="lead">هاد البلاصة غادي تتعمّر بالأخبار. دابا مازال ما كاين حتى خبر منشور.</p>
-      <div class="empty" role="status">
+      <p class="lead" id="news-lead">هاد البلاصة غادي تتعمّر بالأخبار. دابا مازال ما كاين حتى خبر منشور.</p>
+      <div class="news-list" id="news-list" hidden></div>
+      <div class="empty" id="news-empty" role="status">
         <img src="assets/mark-96.png" alt="" width="56" height="56">
         <p class="empty-title">ما كاين حتى خبر منشور</p>
         <p class="empty-text">أول خبر غادي يبان هنا. حتى دابا الصفحة خاوية بالعاني: ما كنكتبوش شي حاجة ما وقعاش.</p>
@@ -271,5 +290,62 @@
     <p class="f-copy">© رائج 212 — جميع الحقوق محفوظة</p>
   </div>
 </footer>
+
+<script>
+(function(){
+  var list=document.getElementById('news-list');
+  var empty=document.getElementById('news-empty');
+  var lead=document.getElementById('news-lead');
+  var months=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+  function fmtDate(iso){
+    var d=new Date(iso);
+    if(isNaN(d.getTime()))return '';
+    return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  }
+  function el(tag,cls,text){
+    var n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text!=null)n.textContent=text;
+    return n;
+  }
+  function card(p){
+    var art=el('article','news-item');
+    if(p.image&&/^https?:\/\//i.test(p.image)){
+      var im=el('img','news-img');
+      im.src=p.image;im.alt='';im.loading='lazy';im.decoding='async';
+      im.addEventListener('error',function(){im.remove();});
+      art.appendChild(im);
+    }
+    var b=el('div','news-body');
+    var dt=fmtDate(p.date);
+    if(dt)b.appendChild(el('p','news-date',dt));
+    if(p.title)b.appendChild(el('h3','news-title',p.title));
+    if(p.summary)b.appendChild(el('p','news-summary',p.summary));
+    if(p.body){
+      var t=el('div','news-text');
+      String(p.body).split(/\n+/).forEach(function(line){
+        line=line.trim();
+        if(line)t.appendChild(el('p',null,line));
+      });
+      b.appendChild(t);
+    }
+    art.appendChild(b);
+    return art;
+  }
+  if(!list)return;
+  fetch('posts.json',{cache:'no-store'}).then(function(r){
+    return r.ok?r.json():null;
+  }).then(function(data){
+    var posts=(data&&Array.isArray(data.posts))?data.posts.filter(function(p){
+      return p&&p.title&&p.published!==false;
+    }):[];
+    if(!posts.length)return;
+    for(var i=0;i<posts.length;i++)list.appendChild(card(posts[i]));
+    list.hidden=false;
+    if(empty)empty.hidden=true;
+    if(lead)lead.hidden=true;
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
