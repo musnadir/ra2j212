@@ -143,7 +143,7 @@
           <textarea id="f-body" required></textarea>
         </div>
         <div class="field">
-          <label for="f-image">رابط الصورة <span class="hint">اختياري. خاصو يبدا بـhttps:// (مثلا رابط صورة من Instagram ولا من شي بلاصة أخرى).</span></label>
+          <label for="f-image">رابط الصورة <span class="hint">اختياري. خاصو يكون رابط مباشر ديال صورة (كيسالي بـ .jpg ولا .png)، ماشي رابط صفحة.</span></label>
           <input id="f-image" type="url" class="ltr" inputmode="url" autocomplete="off" placeholder="https://...">
         </div>
         <div class="row">
@@ -275,37 +275,54 @@
   }
 
   /* ---------- published list ---------- */
-  function readPosts(){
-    return fetch(FILE+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
-      if(!r.ok)return [];
-      return r.json().then(function(d){
-        return (d&&Array.isArray(d.posts))?d.posts:[];
-      }).catch(function(){return [];});
+  function renderList(posts){
+    var ul=$('posts-list');
+    ul.textContent='';
+    if(!posts.length){
+      var li=document.createElement('li');
+      li.className='muted';
+      li.textContent='ما كاين حتى خبر منشور دابا.';
+      ul.appendChild(li);
+      return;
+    }
+    posts.slice(0,20).forEach(function(p){
+      var li=document.createElement('li');
+      var t=document.createElement('span');
+      t.className='t';
+      t.textContent=p.title||'(بلا عنوان)';
+      var d=document.createElement('span');
+      d.className='d';
+      d.textContent=fmtDate(p.date);
+      li.appendChild(t);li.appendChild(d);
+      ul.appendChild(li);
+    });
+  }
+  function readDeployed(){
+    return fetch('../'+FILE+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      return r.ok?r.json():null;
+    }).then(function(d){
+      return (d&&Array.isArray(d.posts))?d.posts:[];
     }).catch(function(){return [];});
   }
-  function refreshPosts(){
-    readPosts().then(function(posts){
-      var ul=$('posts-list');
-      ul.textContent='';
-      if(!posts.length){
-        var li=document.createElement('li');
-        li.className='muted';
-        li.textContent='ما كاين حتى خبر منشور دابا.';
-        ul.appendChild(li);
-        return;
-      }
-      posts.slice(0,20).forEach(function(p){
-        var li=document.createElement('li');
-        var t=document.createElement('span');
-        t.className='t';
-        t.textContent=p.title||'(بلا عنوان)';
-        var d=document.createElement('span');
-        d.className='d';
-        d.textContent=fmtDate(p.date);
-        li.appendChild(t);li.appendChild(d);
-        ul.appendChild(li);
+  function readApi(token){
+    return fetch(API+'/contents/'+FILE+'?ref=main',{headers:headers(token),cache:'no-store'})
+      .then(function(r){
+        if(!r.ok)throw new Error('read-'+r.status);
+        return r.json();
+      })
+      .then(function(d){
+        try{
+          var j=JSON.parse(b64ToText(d.content));
+          return (j&&Array.isArray(j.posts))?j.posts:[];
+        }catch(e){return [];}
       });
-    });
+  }
+  /* with a token, read the list straight from GitHub so it is never the
+     deployed copy that lags behind a fresh publish */
+  function refreshPosts(){
+    var token=getToken();
+    var p=token?readApi(token).catch(function(){return readDeployed();}):readDeployed();
+    p.then(renderList);
   }
 
   /* ---------- publish ---------- */
@@ -393,10 +410,10 @@
         var link=(d&&d.commit&&d.commit.html_url)?d.commit.html_url:'https://github.com/'+OWNER+'/'+REPO+'/commits/main';
         say('status','ok',
           'تنشر الخبر ✓'+(sha?' <span class="ltr">('+sha+')</span>':'')+
-          '<br>الصفحة كتحدث فحوالي دقيقة: <a href="../" target="_blank" rel="noopener">musnadir.github.io/ra2j212</a>'+
+          '<br>الصفحة الرئيسية كتحدث فشي دقيقة ولا جوج: <a href="../" target="_blank" rel="noopener">musnadir.github.io/ra2j212</a>'+
           '<br><a href="'+link+'" target="_blank" rel="noopener noreferrer">شوف التغيير فالريبو</a>');
         $('post-form').reset();
-        refreshPosts();
+        renderList(current.posts);
       })
       .catch(function(err){
         var m=String(err&&err.message||err);
