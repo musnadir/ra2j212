@@ -99,12 +99,26 @@
   }
   ul.posts{list-style:none;margin:0;padding:0}
   ul.posts li{
-    display:flex;flex-wrap:wrap;gap:.15rem .6rem;justify-content:space-between;align-items:baseline;
-    padding:.7rem 0;border-bottom:1px solid rgba(107,13,24,.1);font-size:.96rem;
+    display:flex;flex-wrap:nowrap;gap:.6rem;justify-content:space-between;align-items:center;
+    padding:.65rem 0;border-bottom:1px solid rgba(107,13,24,.1);font-size:.96rem;
   }
   ul.posts li:last-child{border-bottom:0}
-  ul.posts .t{font-weight:600}
+  ul.posts .meta{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  ul.posts .t{font-weight:600;line-height:1.5;overflow-wrap:anywhere}
   ul.posts .d{color:#7A6A4F;font-size:.85rem;white-space:nowrap}
+  ul.posts .acts{display:flex;gap:.4rem;align-items:center;flex:none}
+  li.confirm .t{color:var(--bad)}
+  button.mini{
+    font:inherit;font-size:.85rem;font-weight:600;min-height:40px;padding:.25rem .85rem;
+    border-radius:999px;border:1.5px solid rgba(107,13,24,.35);background:transparent;
+    color:var(--red);cursor:pointer;
+  }
+  button.mini:hover{background:rgba(107,13,24,.06)}
+  button.mini:disabled{opacity:.55;cursor:progress}
+  button.mini.danger{background:var(--red);border-color:var(--red);color:#fff}
+  button.mini.danger:hover{background:#8A1220;border-color:#8A1220}
+  button.mini.quiet{border-color:rgba(20,16,15,.25);color:#3A322C}
+  button.mini.quiet:hover{background:rgba(20,16,15,.05)}
   .muted{color:#6B6157;font-size:.94rem;margin:0}
   footer.site{background:var(--red-deep);color:rgba(245,239,230,.75);text-align:center;padding:1.6rem 1rem;font-size:.88rem}
   footer.site a{color:var(--gold-pale);text-decoration:none}
@@ -187,7 +201,9 @@
 
     <section class="card">
       <h2>الأخبار المنشورة</h2>
+      <p class="muted" style="margin:-.4rem 0 .6rem">باش تحيد شي خبر، ضغط على «حذف» حدا العنوان وأكّد.</p>
       <ul class="posts" id="posts-list"><li class="muted">كنقرا الأخبار…</li></ul>
+      <p class="status" id="list-status" role="status" aria-live="polite"></p>
     </section>
   </div>
 </main>
@@ -285,17 +301,116 @@
       ul.appendChild(li);
       return;
     }
-    posts.slice(0,20).forEach(function(p){
+    posts.slice(0,50).forEach(function(p){
       var li=document.createElement('li');
+      var meta=document.createElement('span');
+      meta.className='meta';
       var t=document.createElement('span');
       t.className='t';
       t.textContent=p.title||'(بلا عنوان)';
       var d=document.createElement('span');
       d.className='d';
       d.textContent=fmtDate(p.date);
-      li.appendChild(t);li.appendChild(d);
+      meta.appendChild(t);meta.appendChild(d);
+      var acts=document.createElement('span');
+      acts.className='acts';
+      var del=document.createElement('button');
+      del.type='button';
+      del.className='mini';
+      del.textContent='حذف';
+      del.setAttribute('aria-label','حذف خبر: '+(p.title||''));
+      del.addEventListener('click',function(){askDelete(li,p);});
+      acts.appendChild(del);
+      li.appendChild(meta);li.appendChild(acts);
       ul.appendChild(li);
     });
+  }
+
+  /* confirm, then rewrite posts.json without that item */
+  function askDelete(li,p){
+    li.textContent='';
+    li.className='confirm';
+    var meta=document.createElement('span');
+    meta.className='meta';
+    var q=document.createElement('span');
+    q.className='t';
+    q.textContent='تحذف «'+(p.title||'هاد الخبر')+'»؟';
+    meta.appendChild(q);
+    var acts=document.createElement('span');
+    acts.className='acts';
+    var yes=document.createElement('button');
+    yes.type='button';
+    yes.className='mini danger';
+    yes.textContent='حذف';
+    var no=document.createElement('button');
+    no.type='button';
+    no.className='mini quiet';
+    no.textContent='لا';
+    no.addEventListener('click',function(){hide('list-status');refreshPosts();});
+    yes.addEventListener('click',function(){doDelete(p,yes);});
+    acts.appendChild(yes);acts.appendChild(no);
+    li.appendChild(meta);li.appendChild(acts);
+  }
+
+  function doDelete(p,btn){
+    var token=getToken();
+    if(!token){
+      say('list-status','bad','ما كاين حتى توكن محفوظ. حط التوكن وحفظو، ومن بعد عاود.');
+      refreshPosts();
+      return;
+    }
+    btn.disabled=true;
+    say('list-status','busy','كنحيد الخبر…');
+    fetch(API+'/contents/'+FILE+'?ref=main',{headers:headers(token),cache:'no-store'})
+      .then(function(r){
+        if(r.status===401||r.status===403)throw new Error('auth');
+        if(!r.ok)throw new Error('read-'+r.status);
+        return r.json();
+      })
+      .then(function(d){
+        var parsed={posts:[]};
+        try{parsed=JSON.parse(b64ToText(d.content));}catch(e){}
+        var posts=(parsed&&Array.isArray(parsed.posts))?parsed.posts:[];
+        var left=posts.filter(function(x){return x.id!==p.id;});
+        if(left.length===posts.length)throw new Error('gone');
+        var payload={
+          message:'حذف خبر: '+(p.title||''),
+          content:textToB64(JSON.stringify({posts:left},null,2)+'\n'),
+          sha:d.sha,
+          branch:'main'
+        };
+        return fetch(API+'/contents/'+FILE,{method:'PUT',headers:headers(token),body:JSON.stringify(payload)})
+          .then(function(r2){
+            if(!r2.ok){
+              return r2.json().catch(function(){return {};}).then(function(e){
+                throw new Error('write-'+r2.status+(e&&e.message?(': '+e.message):''));
+              });
+            }
+            return r2.json().then(function(res){return {left:left,res:res};});
+          });
+      })
+      .then(function(out){
+        renderList(out.left);
+        var sha=(out.res&&out.res.commit&&out.res.commit.sha)?out.res.commit.sha.slice(0,7):'';
+        var link=(out.res&&out.res.commit&&out.res.commit.html_url)?out.res.commit.html_url:'https://github.com/'+OWNER+'/'+REPO+'/commits/main';
+        say('list-status','ok',
+          'تحيد الخبر ✓'+(sha?' <span class="ltr">('+sha+')</span>':'')+
+          '<br>الصفحة الرئيسية كتحدث فشي دقيقة ولا جوج: <a href="../" target="_blank" rel="noopener">musnadir.github.io/ra2j212</a>'+
+          '<br><a href="'+link+'" target="_blank" rel="noopener noreferrer">شوف التغيير فالريبو</a>');
+      })
+      .catch(function(err){
+        var m=String(err&&err.message||err);
+        if(m==='auth'){
+          say('list-status','bad','التوكن ماشي صحيح ولا ما عندوش صلاحية الكتابة. عاود صاوب توكن (Contents: Read and write على ريبو ra2j212).');
+        }else if(m==='gone'){
+          say('list-status','bad','هاد الخبر ما بقاش فالملف (ممكن تحيد من بلاصة أخرى). عاود حمّل اللائحة.');
+        }else if(m.indexOf('write-409')===0){
+          say('list-status','bad','شي حاجة تبدلت فنفس الوقت. عاود ضغط على «حذف».');
+        }else{
+          say('list-status','bad','ما مشاتش. عاود جرّب. (<span class="ltr">'+m.replace(/[<>&]/g,'')+'</span>)');
+        }
+        refreshPosts();
+      });
   }
   function readDeployed(){
     return fetch('../'+FILE+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
