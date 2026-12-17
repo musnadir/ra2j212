@@ -313,7 +313,7 @@
     if(p.id)art.id='post-'+String(p.id).replace(/[^A-Za-z0-9_-]/g,'');
     if(p.image){
       var im=el('img','news-img');
-      im.src=p.image;im.alt='';im.loading='lazy';im.decoding='async';
+      im.src=p.image;im.alt='';im.decoding='async';
       im.addEventListener('error',function(){im.remove();});
       art.appendChild(im);
     }
