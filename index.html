@@ -346,8 +346,18 @@
     if(empty)empty.hidden=true;
     if(lead)lead.hidden=true;
     if(location.hash){
-      var target=document.getElementById(location.hash.slice(1));
-      if(target)target.scrollIntoView();
+      var jump=function(){
+        var target=document.getElementById(location.hash.slice(1));
+        if(target)target.scrollIntoView();
+      };
+      jump();
+      var imgs=[].slice.call(list.querySelectorAll('img'));
+      var left=imgs.length;
+      imgs.forEach(function(im){
+        var done=function(){if(--left<=0)jump();};
+        if(im.complete)done();
+        else{im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true});}
+      });
     }
   }).catch(function(){});
 })();
